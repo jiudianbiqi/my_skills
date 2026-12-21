@@ -1,13 +1,61 @@
 # my_skills · 许愿式提示词技能库
 
-把“差不多能用”的模糊需求，升级为**目标足够大、底线足够硬、验收靠数字**的工作方式。
+## 这个仓库是干什么的
 
-灵感来自 Lauren Tan（@poteto）的 *your prompts should feel a little delusional* 及社区扩展，中文整理见向阳乔木《全球最强许愿式提示词：一场改变 AI 圈的暴走实验》。本仓库把这些方法拆成 7 个可直接加载的 WorkBuddy Skill。
+这是一个存放 **WorkBuddy / AI Agent 技能（Skill）** 的仓库，主题是“**许愿式提示词**”：
 
-核心公式：
+> 把“差不多能用”的模糊需求，升级成 **目标足够大、底线足够硬、验收靠数字** 的工作方式。
 
-> **离谱的量化目标 + 第二量化目标 + 不能碰的底线 + 实证交付**
-> 结尾固定一句：`Be empirical. Prove it with numbers.`
+每个 Skill 都是一份写给 AI 看的「工作手册 + 提示词模板」：告诉 AI 在什么场景下怎么做、先做什么后做什么、哪些底线不能碰、最后要交付什么证据。灵感来自 Lauren Tan（@poteto）的 *your prompts should feel a little delusional* 及社区扩展，中文整理见向阳乔木《全球最强许愿式提示词：一场改变 AI 圈的暴走实验》。
+
+**重要：每个 Skill 目录都是独立完整的，互不依赖。你只需要哪个，就只拉取哪个目录，不用把整个仓库都拉下来。**
+
+---
+
+## 每个 Skill 是干什么的（简单版）
+
+- **`wish-prompt`**：提示词改写器（总纲）。你只有一句模糊需求时，把它改写成“夸张量化目标 + 底线 + 实证交付”的完整提示词；里面还附带一份可复制的提示词库（`references/prompt-library.md`）。
+- **`perf-refactor`**：代码性能与精简。对慢接口/臃肿代码提出“100 倍提速、删一半代码、根因重构”这样的硬目标，要求先建基准再改，最后给前后对比数据。
+- **`bug-test`**：修 Bug 与补测试。不只改一行让报错消失，而是追到根因、先写复现用例，再把踩过的坑变成属性测试/回归测试，顺便揪出隐含假设和反例。
+- **`code-review`**：挑刺的评审员。以红队视角审查架构、方案或代码，找隐藏风险与反例；也可以用来接手陌生项目——先讲清架构，再列风险清单。
+- **`autopilot`**：过夜/无人值守执行合同。适合“我去睡了，你把它做完”：提前写清目标、验收标准、决策日志、能否提交、卡住多久要停，让 AI 自己循环做到通过。
+- **`vocab-coach`**：专业词汇教练。你说不清想要什么、只能说“感觉不对”时，它教你该领域的精确术语，并把模糊需求改写成可执行的精确指令。
+- **`wish-writing`**：非代码写作与答辩。论文/报告压缩润色、会议纪要/周报一页纸、答辩评委问题预测、方案对比决策；坚持不编造数据与文献。
+
+---
+
+## 只拉取你需要的 Skill（不用全部拉取）
+
+每个目录自包含：`xxx/SKILL.md`（使用 `wish-prompt` 时连同 `references/` 一起）。只需要某个 Skill 时，任选一种方式：
+
+### 方式 A：sparse-checkout 只拉某一个（推荐）
+
+以只拉取 `perf-refactor` 为例：
+
+```bash
+git clone --no-checkout --filter=blob:none https://github.com/jiudianbiqi/my_skills.git
+cd my_skills
+git sparse-checkout init --cone
+git sparse-checkout set perf-refactor
+git checkout main
+```
+
+执行后本地只有 `README.md` 和你指定的 `perf-refactor/` 目录（换成其他名字即可拉取其他 Skill；`wish-prompt` 会连同 `references/` 一起拉下）。
+
+### 方式 B：网页直接下载/复制单个目录
+
+在 GitHub 页面点进需要的目录，复制或下载该目录（`wish-prompt` 记得包含 `references/prompt-library.md`）。
+
+### 装到 WorkBuddy 让它自动生效
+
+把拉下来的 Skill 目录整个放进 WorkBuddy 的用户技能目录：`C:\Users\Administrator\.workbuddy\skills\`。
+
+```powershell
+# 示例：只安装 perf-refactor（把 <技能名> 换成你要的那个）
+Copy-Item -Recurse -Force ".\<技能名>" "$env:USERPROFILE\.workbuddy\skills\"
+```
+
+安装后重启/刷新 WorkBuddy，对应的 Skill 就会在合适场景被自动加载；也可以直接打开 `SKILL.md` 复制里面的提示词模板手工使用。
 
 ---
 
@@ -41,43 +89,18 @@ my_skills/
 └── wish-writing/SKILL.md
 ```
 
-每个 Skill 的 `SKILL.md` 包含：YAML frontmatter（`name` / `description` / `agent_created`）、适用场景、执行步骤、可直接复制的提示词模板、底线与反作弊规则、交付格式。
+每个 Skill 的 `SKILL.md` 包含：YAML frontmatter（`name` / `description` / `agent_created`）、一句话介绍、适用场景、执行步骤、可直接复制的提示词模板、底线与反作弊规则、交付格式。
 
 ---
 
-## 使用方式
-
-### 1）直接让 WorkBuddy 加载（推荐先安装到用户技能目录）
-
-Skill 需要放在 WorkBuddy 的用户技能目录才会被自动发现：`C:\Users\Administrator\.workbuddy\skills\`。
-
-方式 A：复制（简单）
-
-```powershell
-Copy-Item -Recurse -Force "C:\Users\Administrator\Desktop\skills\wish-prompt","C:\Users\Administrator\Desktop\skills\perf-refactor","C:\Users\Administrator\Desktop\skills\bug-test","C:\Users\Administrator\Desktop\skills\code-review","C:\Users\Administrator\Desktop\skills\autopilot","C:\Users\Administrator\Desktop\skills\vocab-coach","C:\Users\Administrator\Desktop\skills\wish-writing" "$env:USERPROFILE\.workbuddy\skills\"
-```
-
-方式 B：目录联接（改仓库即生效）
-
-```powershell
-$src = "C:\Users\Administrator\Desktop\skills"
-$dst = "$env:USERPROFILE\.workbuddy\skills"
-foreach ($s in "wish-prompt","perf-refactor","bug-test","code-review","autopilot","vocab-coach","wish-writing") {
-  New-Item -ItemType Junction -Path "$dst\$s" -Target "$src\$s"
-}
-```
-
-### 2）直接复制提示词使用
-
-打开对应 `SKILL.md`，把「提示词模板」里的 `<...>` 替换为你的对象与指标即可；更多现成模板见 [`wish-prompt/references/prompt-library.md`](./wish-prompt/references/prompt-library.md)。
-
-### 3）常用场景示例
+## 常用场景示例
 
 - 优化慢接口 → 触发 `perf-refactor`：“这个接口太慢了，帮我按 100 倍目标优化，先给基准数据。”
 - 修一个偶现 Bug → 触发 `bug-test`：“这个 Bug 偶现，帮我找根因并变成属性测试。”
 - 睡前交代任务 → 触发 `autopilot`：“我去睡了，把测试全部修绿，保留决策日志，不许 push。”
 - 写论文卡住 → 触发 `wish-writing`：“把第三章压到 3000 字，保留所有数据，不编文献。”
 - 不知道怎么写提示词 → 触发 `wish-prompt`：“帮我改写成许愿式提示词：把这个页面做得高级一点。”
+- 觉得方案不靠谱 → 触发 `code-review`：“帮我用挑刺的视角评审这个接口设计，按 P0/P1/P2 列问题。”
 
 ---
 
@@ -95,10 +118,10 @@ foreach ($s in "wish-prompt","perf-refactor","bug-test","code-review","autopilot
 
 远程仓库：`https://github.com/jiudianbiqi/my_skills.git`（与拼团项目仓库无关，请勿混用）。
 
-- `main`：稳定主干（只接收合并），每次发版打附注标签 `vX.Y.0`
+- `main`：稳定主干（只接收合并）
 - `dev`：日常集成分支
 - `feat/*`、`fix/*`、`docs/*`：功能/修复/文档分支，通过 `--no-ff` 合入 `dev` 后即删除
-- 发版时 `dev` 通过 `--no-ff` 合入 `main` 并打 tag
+- 发版时 `dev` 通过 `--no-ff` 合入 `main` 并打附注 tag
 - 提交信息格式：`<type>: <描述>`（`feat` / `fix` / `docs` / `style` / `chore`）
 - 禁止 `push --force`；禁止把其他项目的内容提交进本仓库
 
@@ -106,13 +129,12 @@ foreach ($s in "wish-prompt","perf-refactor","bug-test","code-review","autopilot
 
 ```bash
 git checkout dev && git pull origin dev
-git checkout -b feat/<short-name>
+git checkout -b docs/<short-name>
 # 修改 / 校验
-git add . && git commit -m "feat: <描述>"
-git checkout dev && git merge --no-ff feat/<short-name> && git branch -d feat/<short-name>
-# 发版
-git checkout main && git merge --no-ff dev && git tag -a v1.x.0 -m "v1.x.0 <说明>"
-git push origin main dev v1.x.0
+git add . && git commit -m "docs: <描述>"
+git checkout dev && git merge --no-ff docs/<short-name> && git branch -d docs/<short-name>
+git checkout main && git merge --no-ff dev
+git push origin main dev
 ```
 
 ---
@@ -121,4 +143,4 @@ git push origin main dev v1.x.0
 
 | 版本 | 日期 | 内容 |
 |---|---|---|
-| `v1.0.0` | 2026-12-21 | 初始化 7 个许愿式提示词 Skill 与 README（wish-prompt / perf-refactor / bug-test / code-review / autopilot / vocab-coach / wish-writing） |
+| `v1.0.0` | 2026-12-21 | 初始化 7 个许愿式提示词 Skill 与 README（wish-prompt / perf-refactor / bug-test / code-review / autopilot / vocab-coach / wish-writing）；同日补充 README 仓库定位、每个 Skill 简单说明与单 Skill 拉取方式 |
