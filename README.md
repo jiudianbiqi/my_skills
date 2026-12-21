@@ -2,11 +2,13 @@
 
 ## 这个仓库是干什么的
 
-这是一个存放 **WorkBuddy / AI Agent 技能（Skill）** 的仓库，主题是“**许愿式提示词**”：
+这是一个存放**通用 AI Agent 技能（Skill）** 的仓库，主题是“**许愿式提示词**”：
 
 > 把“差不多能用”的模糊需求，升级成 **目标足够大、底线足够硬、验收靠数字** 的工作方式。
 
-每个 Skill 都是一份写给 AI 看的「工作手册 + 提示词模板」：告诉 AI 在什么场景下怎么做、先做什么后做什么、哪些底线不能碰、最后要交付什么证据。灵感来自 Lauren Tan（@poteto）的 *your prompts should feel a little delusional* 及社区扩展，中文整理见向阳乔木《全球最强许愿式提示词：一场改变 AI 圈的暴走实验》。
+每个 Skill 都是一份写给 AI 看的「工作手册 + 提示词模板」：告诉 AI 在什么场景下怎么做、先做什么后做什么、哪些底线不能碰、最后要交付什么证据。内容都是标准 Markdown + YAML frontmatter，**不绑定特定平台**——支持 Skill / 自定义规则的 Agent 可以直接加载，任何对话式 AI 工具也能直接复制里面的提示词模板使用。
+
+灵感来自 Lauren Tan（@poteto）的 *your prompts should feel a little delusional* 及社区扩展，中文整理见向阳乔木《全球最强许愿式提示词：一场改变 AI 圈的暴走实验》。
 
 **重要：每个 Skill 目录都是独立完整的，互不依赖。你只需要哪个，就只拉取哪个目录，不用把整个仓库都拉下来。**
 
@@ -46,16 +48,39 @@ git checkout main
 
 在 GitHub 页面点进需要的目录，复制或下载该目录（`wish-prompt` 记得包含 `references/prompt-library.md`）。
 
-### 装到 WorkBuddy 让它自动生效
+### 在任何 Agent / AI 工具中使用（不限于 WorkBuddy）
 
-把拉下来的 Skill 目录整个放进 WorkBuddy 的用户技能目录：`C:\Users\Administrator\.workbuddy\skills\`。
+Skill 目录就是普通的 Markdown 文件（`SKILL.md` + 可选 `references/`），不依赖特定平台：
 
-```powershell
-# 示例：只安装 perf-refactor（把 <技能名> 换成你要的那个）
-Copy-Item -Recurse -Force ".\<技能名>" "$env:USERPROFILE\.workbuddy\skills\"
+| 你的工具 | 怎么用 |
+|---|---|
+| WorkBuddy | 把整个 `<技能名>/` 目录放进 `~/.workbuddy/skills/`（Windows：`%USERPROFILE%\.workbuddy\skills\`），刷新后按场景自动加载 |
+| Claude Code | 放进 `~/.claude/skills/`（或项目内 `.claude/skills/`），也可在对话中直接指定使用该 Skill |
+| Cursor / Windsurf 等 IDE Agent | 把 `SKILL.md` 加入 Rules / 自定义指令，或在对话中 `@SKILL.md` 作为上下文引用 |
+| ChatGPT / 其他对话模型 | 打开 `SKILL.md`，把「提示词模板」复制进对话；或把整份 `SKILL.md` 贴到对话开头作为工作规则 |
+| 其他支持 Skills 的 Agent | 按官方文档找到它的 skills 目录，把整个 `<技能名>/` 放进去（不同工具目录名略有差异） |
+
+**通用要点：**
+
+- 只需要哪个 Skill 就拉取/复制哪个目录，不必全拉；`wish-prompt` 需连同 `references/` 一起。
+- 支持自动加载的 Agent 依据 `SKILL.md` 顶部 YAML 里的 `name` / `description` 判断何时触发；`agent_created: true` 是某个平台的附加标记，其他工具忽略即可。
+- 完全不支持 Skill 的 AI 工具：直接把 `SKILL.md` 里的提示词模板粘贴进对话即可使用。
+
+安装示例（把目标路径换成你所用的 Agent 的技能目录）：
+
+```bash
+# macOS / Linux
+mkdir -p ~/.workbuddy/skills ~/.claude/skills
+cp -r perf-refactor ~/.workbuddy/skills/     # WorkBuddy
+cp -r perf-refactor ~/.claude/skills/        # Claude Code
 ```
 
-安装后重启/刷新 WorkBuddy，对应的 Skill 就会在合适场景被自动加载；也可以直接打开 `SKILL.md` 复制里面的提示词模板手工使用。
+```powershell
+# Windows（PowerShell）- WorkBuddy 用户技能目录
+Copy-Item -Recurse -Force ".\perf-refactor" "$env:USERPROFILE\.workbuddy\skills\"
+# Windows（PowerShell）- Claude Code 用户技能目录
+Copy-Item -Recurse -Force ".\perf-refactor" "$env:USERPROFILE\.claude\skills\"
+```
 
 ---
 
@@ -116,14 +141,14 @@ my_skills/
 
 ## Git 工作流
 
-远程仓库：`https://github.com/jiudianbiqi/my_skills.git`（与拼团项目仓库无关，请勿混用）。
+远程仓库：`https://github.com/jiudianbiqi/my_skills.git`。
 
 - `main`：稳定主干（只接收合并）
 - `dev`：日常集成分支
 - `feat/*`、`fix/*`、`docs/*`：功能/修复/文档分支，通过 `--no-ff` 合入 `dev` 后即删除
 - 发版时 `dev` 通过 `--no-ff` 合入 `main` 并打附注 tag
 - 提交信息格式：`<type>: <描述>`（`feat` / `fix` / `docs` / `style` / `chore`）
-- 禁止 `push --force`；禁止把其他项目的内容提交进本仓库
+- 禁止 `push --force`
 
 常见命令：
 
@@ -143,4 +168,4 @@ git push origin main dev
 
 | 版本 | 日期 | 内容 |
 |---|---|---|
-| `v1.0.0` | 2026-12-21 | 初始化 7 个许愿式提示词 Skill 与 README（wish-prompt / perf-refactor / bug-test / code-review / autopilot / vocab-coach / wish-writing）；同日补充 README 仓库定位、每个 Skill 简单说明与单 Skill 拉取方式 |
+| `v1.0.0` | 2026-12-21 | 初始化 7 个许愿式提示词 Skill 与 README（wish-prompt / perf-refactor / bug-test / code-review / autopilot / vocab-coach / wish-writing）；补充 README 仓库定位、每个 Skill 简单说明、单 Skill 拉取方式，并适配通用 Agent 使用说明（WorkBuddy / Claude Code / Cursor / ChatGPT 等） |
