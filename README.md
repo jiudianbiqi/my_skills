@@ -129,6 +129,7 @@ my_skills/
 - 写论文卡住 → 触发 `wish-writing`：“把第三章压到 3000 字，保留所有数据，不编文献。”
 - 不知道怎么写提示词 → 触发 `wish-prompt`：“帮我改写成许愿式提示词：把这个页面做得高级一点。”
 - 觉得方案不靠谱 → 触发 `code-review`：“帮我用挑刺的视角评审这个接口设计，按 P0/P1/P2 列问题。”
+- 接到一个说不清的新需求 → 触发 `spec-forge`：“/spec-forge：帮我从需求访谈一路做到经得起挑刺的设计文档。”
 
 ---
 
@@ -172,3 +173,4 @@ git push origin main dev
 | 版本 | 日期 | 内容 |
 |---|---|---|
 | `v1.0.0` | 2026-12-21 | 初始化 7 个许愿式提示词 Skill 与 README（wish-prompt / perf-refactor / bug-test / code-review / autopilot / vocab-coach / wish-writing）；补充 README 仓库定位、每个 Skill 简单说明、单 Skill 拉取方式，并适配通用 Agent 使用说明（WorkBuddy / Claude Code / Cursor / ChatGPT 等） |
+| `v1.1.0` | 2026-12-26 | 新增 `spec-forge`（规格锻造：访谈 → grilling → brainstorming → 毒舌 → 修订 → 复审，产出经得起挑刺的设计文档）；README 同步 Skill 清单、总览表、目录结构 |
