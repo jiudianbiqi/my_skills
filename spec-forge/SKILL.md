@@ -14,6 +14,22 @@ agent_created: true
 - **不适用**：一句话能说清的小改动、纯执行任务——别上这条链。
 - **前置（可选）**：先例检索——先看 GitHub 上同类项目怎么做，避免手搓。
 
+## 依赖 skill：执行前先检查，缺了先装
+
+开跑前先确认本机有没有这两个 skill（看当前 agent 的 skills 目录 / 能否直接调用）：`grilling`（或 `grill-me`）和 `brainstorming`。**缺哪个先装哪个**，再往下走。
+
+```bash
+# grilling（grill-me 是它的入口，两个一起装）
+npx skills add https://github.com/mattpocock/skills --skill grilling --skill grill-me --agent codex -g
+
+# brainstorming（来自 superpowers）
+npx skills add https://github.com/obra/superpowers --skill brainstorming --agent codex -g
+```
+
+- `--agent` 换成当前 agent（如 `codex` / `claude-code` / `cursor`）；`-g` = 用户级，所有项目可用。
+- Codex 桌面版也可走插件市场：Plugins → 搜 `superpowers` → 安装。
+- 装完确认能被加载再继续；**若装不上（离线、没 npx、环境受限），别卡死**——用本文对应步骤的「内置提示词」兜底继续跑。
+
 ## 交接规则
 
 - 每步产出**存文件**（不靠聊天记忆），下一步把文件当输入；放项目 `docs/spec/`：`background.md`、`decisions.md`、`spec.md`、`risks.md`、`risks-v2.md`。
@@ -56,7 +72,7 @@ agent_created: true
 
 ### 2 grilling：压决策
 
-- 装了 `grilling` / `grill-me` skill 就调用；没装用下方内置提示词。
+- 先按「依赖 skill」检查：装了 `grilling` / `grill-me` 就调用；**没装先装**，装不上才用下方内置提示词兜底。
 - 对 AI 说：「**grill me**：基于 `background.md` 的业务和行动路径拷问我；**已答过的不要重问**；直到前沿问空，或我喊停。」
 - 产出 `decisions.md`（每个决策：定什么 + 推荐答案被接受 / 被改）。
 - 内置提示词（无 skill 时）：
@@ -67,7 +83,7 @@ agent_created: true
 
 ### 3 brainstorming：出 spec
 
-- 装了 `brainstorming`（superpowers）就调用；没装用下方提示词。
+- 先按「依赖 skill」检查：装了 `brainstorming`（superpowers）就调用；**没装先装**，装不上才用下方提示词兜底。
 - **必须说**：「决策已定（见 `decisions.md`），**不要重问**，只写设计 spec、**不写代码**。」
 - 产出 `spec.md`（含：意图与原因、目标 / 非目标 / 反目标、约束、方案与取舍、已定决策、留给构建者的部分）。
 - 内置提示词（无 skill 时）：
