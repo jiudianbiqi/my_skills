@@ -23,6 +23,7 @@
 - **`autopilot`**：过夜/无人值守执行合同。适合“我去睡了，你把它做完”：提前写清目标、验收标准、决策日志、能否提交、卡住多久要停，让 AI 自己循环做到通过。
 - **`vocab-coach`**：专业词汇教练。你说不清想要什么、只能说“感觉不对”时，它教你该领域的精确术语，并把模糊需求改写成可执行的精确指令。
 - **`wish-writing`**：非代码写作与答辩。论文/报告压缩润色、会议纪要/周报一页纸、答辩评委问题预测、方案对比决策；坚持不编造数据与文献。
+- **`spec-forge`**：规格锻造。把模糊需求锻造成经得起挑刺的设计文档：访谈建背景 → grilling 压决策 → brainstorming 出 spec → 毒舌压力测试 → 修订 → 复审（最多 2 轮）；带退出条件、客观风险判据和回退出口。
 
 ---
 
@@ -95,6 +96,7 @@ Copy-Item -Recurse -Force ".\perf-refactor" "$env:USERPROFILE\.claude\skills\"
 | [`autopilot`](./autopilot/SKILL.md) | 过夜/无人值守执行合同 | 用户要离开，让 AI 连续自主完成多步骤任务；需要验收标准、决策日志、卡住时写原因、不中途打扰 | “我去睡了，你做完”“自动跑完”“通宵”“别问我”“loop until done” |
 | [`vocab-coach`](./vocab-coach/SKILL.md) | 词汇即能力（专家术语教练） | 说不清想要什么，只会说“感觉不对”；进入新领域想快速掌握术语；把模糊需求改写成精确指令 | “教我术语”“怎么描述”“学新词”“需求写不精确”“读字典” |
 | [`wish-writing`](./wish-writing/SKILL.md) | 非代码写作与答辩 | 论文/报告压缩润色；会议纪要/周报一页纸；答辩评委问题预测；技术方案对比；坚持不编造数据与文献 | “压缩论文”“整理纪要”“写周报”“答辩准备”“评委可能问什么” |
+| [`spec-forge`](./spec-forge/SKILL.md) | 需求锻造 → 设计文档 | 从 0 起新需求/新项目、接手完全不懂的业务、要一份经得起挑刺的设计 spec；访谈 → grilling 压决策 → brainstorming 出 spec → 毒舌审 → 修订 → 复审 | “/spec-forge”“走一遍需求锻造”“帮我做需求分析到设计文档” |
 
 ---
 
@@ -111,7 +113,8 @@ my_skills/
 ├── code-review/SKILL.md
 ├── autopilot/SKILL.md
 ├── vocab-coach/SKILL.md
-└── wish-writing/SKILL.md
+├── wish-writing/SKILL.md
+└── spec-forge/SKILL.md
 ```
 
 每个 Skill 的 `SKILL.md` 包含：YAML frontmatter（`name` / `description` / `agent_created`）、一句话介绍、适用场景、执行步骤、可直接复制的提示词模板、底线与反作弊规则、交付格式。
